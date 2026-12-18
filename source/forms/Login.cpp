@@ -41,7 +41,7 @@ bool DoLoginDialog(TList * DataList, TForm * LinkedForm, bool NeedTerminal)
   return Result;
 }
 //---------------------------------------------------------------------
-static const TFSProtocol FSOrder[] = { fsSFTPonly, fsSCPonly, fsFTP, fsWebDAV, fsS3 };
+static const TFSProtocol FSOrder[] = { fsSFTPonly, fsSCPonly, fsFTP, fsWebDAV, fsS3, fsSMB };
 //---------------------------------------------------------------------
 __fastcall TLoginDialog::TLoginDialog(TComponent* AOwner)
         : TForm(AOwner)
@@ -2688,6 +2688,11 @@ void __fastcall TLoginDialog::PortNumberEditChange(TObject * Sender)
     {
       FSProtocol = (CurrentFSProtocol == fsS3) ? fsS3 : fsWebDAV;
       Ftps = ftpsImplicit;
+      WellKnownPort = true;
+    }
+    else if (PortNumber == SmbPortNumber)
+    {
+      FSProtocol = fsSMB;
       WellKnownPort = true;
     }
 

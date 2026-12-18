@@ -163,6 +163,10 @@
             <DependentOn>core\S3FileSystem.h</DependentOn>
             <BuildOrder>32</BuildOrder>
         </CppCompile>
+        <CppCompile Include="core\SmbFileSystem.cpp">
+            <DependentOn>core\SmbFileSystem.h</DependentOn>
+            <BuildOrder>84</BuildOrder>
+        </CppCompile>
         <CppCompile Include="core\ScpFileSystem.cpp">
             <BuildOrder>62</BuildOrder>
             <BuildOrder>2</BuildOrder>

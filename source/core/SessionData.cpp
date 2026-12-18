@@ -38,9 +38,10 @@ const THostKey DefaultHostKeyList[HOSTKEY_COUNT] =
   { hkED448, hkED25519, hkECDSA, hkRSA, hkDSA, hkWarn };
 const TGssLib DefaultGssLibList[GSSLIB_COUNT] =
   { gssGssApi32, gssSspi, gssCustom };
-const wchar_t FSProtocolNames[FSPROTOCOL_COUNT][16] = { L"SCP", L"SFTP (SCP)", L"SFTP", L"", L"", L"FTP", L"WebDAV", L"S3" };
+const wchar_t FSProtocolNames[FSPROTOCOL_COUNT][16] = { L"SCP", L"SFTP (SCP)", L"SFTP", L"", L"", L"FTP", L"WebDAV", L"S3", L"SMB" };
 const int SshPortNumber = 22;
 const int FtpPortNumber = 21;
+const int SmbPortNumber = 445;
 const int FtpsImplicitPortNumber = 990;
 const int HTTPPortNumber = 80;
 const int HTTPSPortNumber = 443;
@@ -60,6 +61,7 @@ const UnicodeString WebDAVProtocol(L"dav");
 const UnicodeString WebDAVSProtocol(L"davs");
 const UnicodeString S3Protocol(L"s3");
 const UnicodeString S3PlainProtocol(L"s3plain");
+const UnicodeString SmbProtocol(L"smb");
 const UnicodeString SshProtocol(L"ssh");
 const UnicodeString WinSCPProtocolPrefix(L"winscp-");
 const wchar_t UrlParamSeparator = L';';
@@ -2208,7 +2210,12 @@ bool TSessionData::ParseUrl(
   TFtps AFtps = ftpsNone;
   int ProtocolLen = 0;
   bool HttpForWebdav = FLAGCLEAR(Flags, pufPreferProtocol) || (FSProtocol != fsS3);
-  if (IsProtocolUrl(Url, ScpProtocol, ProtocolLen))
+  if (IsProtocolUrl(Url, SmbProtocol, ProtocolLen))
+  {
+    AFSProtocol = fsSMB;
+    DefaultProtocolPortNumber = SmbPortNumber;
+  }
+  else if (IsProtocolUrl(Url, ScpProtocol, ProtocolLen))
   {
     AFSProtocol = fsSCPonly;
     DefaultProtocolPortNumber = SshPortNumber;
@@ -3524,6 +3531,11 @@ bool __fastcall TSessionData::IsSecure()
       Result = (Ftps != ftpsNone);
       break;
 
+    case fsSMB:
+      // Signing/encryption is negotiated by Windows, we cannot tell
+      Result = false;
+      break;
+
     default:
       DebugFail();
       break;
@@ -3597,6 +3609,10 @@ UnicodeString __fastcall TSessionData::GetProtocolUrl(bool HttpForWebDAV)
       {
         Url = S3PlainProtocol;
       }
+      break;
+
+    case fsSMB:
+      Url = SmbProtocol;
       break;
   }
 
@@ -3960,6 +3976,11 @@ void __fastcall TSessionData::GenerateAssemblyCode(
 
     case fsS3:
       ProtocolMember = "S3";
+      break;
+
+    case fsSMB:
+      // Not supported by .NET assembly
+      ProtocolMember = "Smb";
       break;
   }
 
@@ -6001,6 +6022,10 @@ int __fastcall DefaultPort(TFSProtocol FSProtocol, TFtps Ftps)
       {
         Result = HTTPSPortNumber;
       }
+      break;
+
+    case fsSMB:
+      Result = SmbPortNumber;
       break;
 
     default:

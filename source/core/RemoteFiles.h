@@ -208,6 +208,7 @@ friend class TSFTPFileSystem;
 friend class TFTPFileSystem;
 friend class TWebDAVFileSystem;
 friend class TS3FileSystem;
+friend class TSmbFileSystem;
 protected:
   UnicodeString FDirectory;
   TDateTime FTimestamp;

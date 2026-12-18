@@ -268,7 +268,8 @@ object LoginDialog: TLoginDialog
             'SCP'
             'FTP'
             'WebDAV'
-            'Amazon S3')
+            'Amazon S3'
+            'SMB')
         end
         object FtpsCombo: TComboBox
           Left = 178

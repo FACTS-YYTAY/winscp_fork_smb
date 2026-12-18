@@ -13,6 +13,7 @@
 #include "FtpFileSystem.h"
 #include "WebDAVFileSystem.h"
 #include "S3FileSystem.h"
+#include "SmbFileSystem.h"
 #include "Queue.h"
 #include "Cryptography.h"
 #include "NeonIntf.h"
@@ -1598,6 +1599,14 @@ void __fastcall TTerminal::Open()
               FFileSystem->Open();
               Log->AddSeparator();
               LogEvent(L"Using S3 protocol.");
+            }
+            else if (SessionData->FSProtocol == fsSMB)
+            {
+              FFSProtocol = cfsSMB;
+              FFileSystem = new TSmbFileSystem(this);
+              FFileSystem->Open();
+              Log->AddSeparator();
+              LogEvent(L"Using SMB protocol.");
             }
             else
             {
@@ -8665,6 +8674,10 @@ void __fastcall TTerminal::CollectUsage()
 
     case fsS3:
       Configuration->Usage->Inc(L"OpenedSessionsS3");
+      break;
+
+    case fsSMB:
+      Configuration->Usage->Inc(L"OpenedSessionsSMB");
       break;
   }
 
