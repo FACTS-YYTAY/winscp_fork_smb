@@ -1497,7 +1497,7 @@ protected:
     return E_NOTIMPL;
   }
 
-  virtual HRESULT STDMETHODCALLTYPE FilterDataObject(IDataObject *, IDataObject **)
+  virtual HRESULT STDMETHODCALLTYPE FilterDataObject(::IDataObject *, ::IDataObject **)
   {
     return E_NOTIMPL;
   }
