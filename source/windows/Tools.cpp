@@ -24,6 +24,10 @@
 #undef SECURITY_FLAG_IGNORE_CERT_DATE_INVALID
 #undef SECURITY_FLAG_IGNORE_CERT_CN_INVALID
 
+// Newer Windows SDKs (as used by C++Builder 13) guard the shared types
+// with _INTERNET_SCHEME_ etc., so the renaming is not needed there (and breaks the build).
+#ifndef _INTERNET_SCHEME_
+#define WINSCP_WINHTTP_RENAME
 #define URL_COMPONENTS URL_COMPONENTS_ANOTHER
 #define URL_COMPONENTSW URL_COMPONENTSW_ANOTHER
 
@@ -36,7 +40,11 @@
 #define HTTP_VERSION_INFO HTTP_VERSION_INFO_ANOTHER
 #define LPHTTP_VERSION_INFO LPHTTP_VERSION_INFO_ANOTHER
 
+#endif
+
 #include <winhttp.h>
+
+#ifdef WINSCP_WINHTTP_RENAME
 
 #undef URL_COMPONENTS
 #undef URL_COMPONENTSA
@@ -51,6 +59,8 @@
 
 #undef HTTP_VERSION_INFO
 #undef LPHTTP_VERSION_INFO
+#undef WINSCP_WINHTTP_RENAME
+#endif
 //---------------------------------------------------------------------------
 TFontStyles __fastcall IntToFontStyles(int value)
 {
